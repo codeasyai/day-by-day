@@ -52,53 +52,95 @@ const dynamic: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
   [/^打开 (\d+) 个关联网页$/, m => 'Open ' + m[1] + ' linked websites'],
 ]
 export type AppLanguage = 'zh-CN' | 'en'
+
+/** Translate one complete Chinese UI string while preserving surrounding whitespace. */
+export function translateText(value: string, language: AppLanguage): string {
+  if (language !== 'en') return value
+  const trimmed = value.trim()
+  if (trimmed === '') return value
+
+  let translated = zhToEn[trimmed]
+  if (!translated) {
+    for (const [pattern, render] of dynamic) {
+      const match = trimmed.match(pattern)
+      if (match) {
+        translated = render(match)
+        break
+      }
+    }
+  }
+  return translated === undefined ? value : value.replace(trimmed, translated)
+}
+
+const translatedAttributes = ['placeholder', 'title', 'aria-label'] as const
+
+function translateElementAttributes(element: Element): void {
+  for (const attribute of translatedAttributes) {
+    const value = element.getAttribute(attribute)
+    if (value === null) continue
+    const translated = translateText(value, 'en')
+    if (translated !== value) element.setAttribute(attribute, translated)
+  }
+}
+
 export function getAppLanguage(): AppLanguage {
-  const browserLanguage = typeof chrome !== 'undefined' ? chrome.i18n?.getUILanguage?.() : navigator.language
+  const browserLanguage =
+    typeof chrome !== 'undefined' ? chrome.i18n?.getUILanguage?.() : navigator.language
   const language = (browserLanguage || navigator.language || 'en').toLowerCase()
   return language.startsWith('zh') ? 'zh-CN' : 'en'
 }
+
 export function applyAppLanguage(root: HTMLElement = document.documentElement): AppLanguage {
   const language = getAppLanguage()
   root.lang = language
   document.documentElement.lang = language
-  const title = document.title
-  if (language === 'en') {
-    document.title = title.replace('任务管理', 'Settings').replace('到点了', 'Time is up')
-    const translate = (node: Node) => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const original = node.textContent || ''
-        const trimmed = original.trim()
-        if (!trimmed) return
-        let result = zhToEn[trimmed]
-        if (!result) for (const [pattern, render] of dynamic) {
-          const match = trimmed.match(pattern)
-          if (match) { result = render(match); break }
-        }
-        if (result) node.textContent = original.replace(trimmed, result)
-      }
+
+  if (language !== 'en') return language
+
+  document.title = document.title
+    .replace('任务管理', 'Settings')
+    .replace('到点了', 'Time is up')
+
+  const translateNode = (node: Node): void => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const original = node.textContent || ''
+      const translated = translateText(original, language)
+      if (translated !== original) node.textContent = translated
+    } else if (node instanceof Element) {
+      walk(node)
     }
-    const walk = (element: Element) => {
-      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
-      let node: Node | null
-      while ((node = walker.nextNode())) translate(node)
-      element.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
-        for (const attr of ['placeholder', 'title', 'aria-label']) {
-          const value = el.getAttribute(attr)
-          if (value && zhToEn[value]) el.setAttribute(attr, zhToEn[value])
-        }
-      })
-    }
-    walk(root)
-    const observer = new MutationObserver(records => {
-      for (const record of records) {
-        if (record.type === 'characterData' && record.target.parentElement) translate(record.target)
-        record.addedNodes.forEach(node => {
-          if (node.nodeType === Node.TEXT_NODE) translate(node)
-          else if (node instanceof Element) walk(node)
-        })
-      }
-    })
-    observer.observe(root, { childList: true, subtree: true, characterData: true })
   }
+
+  const walk = (element: Element): void => {
+    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+    let node: Node | null
+    while ((node = walker.nextNode())) translateNode(node)
+
+    translateElementAttributes(element)
+    element.querySelectorAll('[placeholder],[title],[aria-label]').forEach(translateElementAttributes)
+  }
+
+  walk(root)
+
+  // React can update text and accessibility attributes after the first render.
+  const observer = new MutationObserver(records => {
+    for (const record of records) {
+      if (record.type === 'characterData') {
+        translateNode(record.target)
+      } else if (record.type === 'attributes' && record.target instanceof Element) {
+        translateElementAttributes(record.target)
+      } else {
+        record.addedNodes.forEach(translateNode)
+      }
+    }
+  })
+  observer.observe(root, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: [...translatedAttributes],
+  })
+
   return language
 }
