@@ -26,6 +26,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Enforce dependency security
+        run: npm audit --audit-level=moderate
       - name: Validate source
         run: npm run validate
       - name: Verify release tag and package version
@@ -47,13 +49,74 @@ jobs:
         shell: bash
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          node -e "const fs=require('node:fs'); const p=JSON.parse(fs.readFileSync('public/manifest.json','utf8')); p.version=process.argv[1]; fs.writeFileSync('public/manifest.json', JSON.stringify(p,null,2)+'\\n')" "$VERSION"
+          node -e "const fs=require('node:fs'); const p=JSON.parse(fs.readFileSync('public/manifest.json','utf8')); p.version=process.argv[1]; fs.writeFileSync('public/manifest.json', JSON.stringify(p,null,2)+'\n')" "$VERSION"
+      - name: Verify extension metadata
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          import path from 'node:path'
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+          const manifest = JSON.parse(fs.readFileSync('public/manifest.json', 'utf8'))
+          if (manifest.manifest_version !== 3) throw new Error('Expected Manifest V3')
+          if (manifest.version !== pkg.version && !process.env.GITHUB_REF?.startsWith('refs/tags/')) {
+            throw new Error('package.json and public/manifest.json versions must match for manual builds')
+          }
+          for (const locale of ['en', 'zh_CN']) {
+            const file = path.join('public', '_locales', locale, 'messages.json')
+            const messages = JSON.parse(fs.readFileSync(file, 'utf8'))
+            if (!messages.extensionName?.message || !messages.extensionDescription?.message) {
+              throw new Error('Missing extension metadata for locale: ' + locale)
+            }
+          }
+          console.log('Manifest and both locale metadata files are valid.')
+          NODE
       - name: Build extension
         run: npm run build
-      - name: Verify packaged manifest
-        run: test -f dist/manifest.json && node -e "const m=require('./dist/manifest.json'); if (!m.version || !m.name) process.exit(1)"
+      - name: Verify packaged extension contents
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs'
+          const required = [
+            'manifest.json',
+            'background.js',
+            'sidepanel.html',
+            'options.html',
+            'panel.html',
+            '_locales/en/messages.json',
+            '_locales/zh_CN/messages.json',
+            'icons/icon16.png',
+            'icons/icon48.png',
+            'icons/icon128.png',
+          ]
+          const missing = required.filter(file => !fs.existsSync('dist/' + file))
+          if (missing.length) {
+            console.error('Missing build output:', missing.join(', '))
+            process.exit(1)
+          }
+          const manifest = JSON.parse(fs.readFileSync('dist/manifest.json', 'utf8'))
+          if (manifest.manifest_version !== 3 || !manifest.version || !manifest.name) {
+            throw new Error('Built extension manifest is invalid')
+          }
+          console.log('Built extension contains all required files.')
+          NODE
       - name: Package Chrome extension
         run: cd dist && zip -qr ../day-by-day-chrome.zip .
+      - name: Verify ZIP archive
+        run: |
+          unzip -t day-by-day-chrome.zip
+          for file in manifest.json background.js sidepanel.html options.html panel.html _locales/en/messages.json _locales/zh_CN/messages.json; do
+            unzip -Z1 day-by-day-chrome.zip | grep -Fxq "$file" || {
+              echo "Archive is missing required file: $file"
+              exit 1
+            }
+          done
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: day-by-day-chrome
+          path: day-by-day-chrome.zip
+          if-no-files-found: error
+          retention-days: 30
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
