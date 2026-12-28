@@ -4,10 +4,14 @@ import { dateKey, slotKey } from '../shared/schedule'
 import type { DayAndDayData, Task } from '../shared/types'
 
 const TICK = 'tick'
-const NOTIF_ID = 'day-and-day-due'
+const NOTIF_ID = 'day-by-day-due'
+const LEGACY_NOTIF_ID = 'day-and-day-due'
 
 chrome.runtime.onInstalled.addListener(details => {
   void (async () => {
+    if (details.reason === 'update') {
+      await chrome.notifications.clear(LEGACY_NOTIF_ID)
+    }
     if (details.reason === 'install') {
       await initializeDemoDataIfEmpty(chrome.i18n.getUILanguage())
     }
