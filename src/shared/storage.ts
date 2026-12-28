@@ -1,13 +1,28 @@
 import type { Command, DayAndDayData, Note, Site, Task, TaskRule } from './types'
 import { createDemoData } from './demo'
 
-const KEY = 'day-and-day'
+const KEY = 'day-by-day'
+const LEGACY_KEY = 'day-and-day'
+
+/** Move existing user data to the canonical key before any reads or writes. */
+async function readCanonicalData(): Promise<unknown> {
+  const stored = await chrome.storage.local.get([KEY, LEGACY_KEY])
+  if (stored[KEY] !== undefined) {
+    if (stored[LEGACY_KEY] !== undefined) await chrome.storage.local.remove(LEGACY_KEY)
+    return stored[KEY]
+  }
+  if (stored[LEGACY_KEY] === undefined) return undefined
+
+  // Write the new key first; only remove the old key after the copy succeeds.
+  await chrome.storage.local.set({ [KEY]: stored[LEGACY_KEY] })
+  await chrome.storage.local.remove(LEGACY_KEY)
+  return stored[LEGACY_KEY]
+}
 
 const TIME_RE = /^\d{2}:\d{2}$/
 
 export async function loadData(): Promise<DayAndDayData> {
-  const got = await chrome.storage.local.get(KEY)
-  return normalize(got[KEY])
+  return normalize(await readCanonicalData())
 }
 
 export async function saveData(data: DayAndDayData): Promise<void> {
@@ -19,8 +34,7 @@ export async function initializeDemoDataIfEmpty(
   browserLanguage: string,
   now: Date = new Date(),
 ): Promise<boolean> {
-  const stored = await chrome.storage.local.get(KEY)
-  if (stored[KEY] !== undefined) return false
+  if ((await readCanonicalData()) !== undefined) return false
   await saveData(createDemoData(browserLanguage, now))
   return true
 }
