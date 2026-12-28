@@ -1,100 +1,230 @@
+<div align="center">
+
 # day by day
 
-**Make recurring work easier to remember — and easier to start.**
+**A calmer way to stay on top of everyday work.**
 
-`day by day` is a lightweight Chrome extension for recurring tasks, timely reminders, quick website access, reusable commands, and notes.
+Manage recurring tasks, quick links, reusable commands, and notes — right from your browser sidebar.
 
-[中文说明](#中文说明) · [Features](#features) · [Installation](#installation) · [Development](#development) · [Releases](#releases)
+[简体中文](#简体中文) · [English](#english)
 
-## Features
+</div>
 
-- **Recurring tasks:** daily or weekly schedules, multiple reminder times, and weekday-only rules.
-- **Stay on track:** Chrome notifications, toolbar badge, reminder window, and a daily completion checklist.
-- **Start in one click:** open the websites associated with a task.
-- **Quick navigation:** searchable website shortcuts, tags, and optional incognito opening.
-- **Reusable snippets:** save terminal commands and notes; click to copy or select a portion.
-- **Local backup:** export and import your configuration as JSON.
-- **Privacy-minded:** data is stored locally with `chrome.storage`; there is no application server and task data is not uploaded.
-- **English and Chinese UI:** Chinese browser locales use Chinese; all other locales use English. The current localization pass covers primary navigation, common actions, and main empty states; a full review of every validation/error string is still recommended before a public store launch.
+---
 
-## Installation
+## English
 
-1. Download the latest `day-by-day-*.zip` asset from [GitHub Releases](https://github.com/codeasyai/day-by-day/releases).
-2. Unzip it to a local folder.
+`day by day` is a lightweight Chrome extension that brings everyday work into one focused place. Keep recurring work visible, check off what is done, and jump to the websites and commands you use most.
+
+### Features
+
+- **Recurring tasks** — create daily or weekly tasks with one or more reminder times.
+- **Today view** — see what is due, check off individual time slots, and review completed work.
+- **Quick links** — organize frequently used websites with tags and search.
+- **Saved commands** — keep reusable terminal commands and copy them in one click.
+- **Notes** — store snippets and copy their contents when needed.
+- **Incognito shortcuts** — open selected links in an incognito window (after enabling incognito access in Chrome).
+- **Backup and restore** — export and import your tasks, links, commands, and notes as JSON.
+- **Browser sidebar** — access your workspace without leaving the current tab.
+
+### Language
+
+The interface detects the browser UI language locally at startup:
+
+- Chinese browser languages (`zh-*`) use Simplified Chinese.
+- All other languages use English.
+
+The extension does not send language or personal data to a server.
+
+### Install
+
+**From a GitHub Release**
+
+1. Download `day-by-day-chrome.zip` from the latest [Releases](https://github.com/codeasyai/day-by-day/releases).
+2. Unzip it into a folder on your computer.
 3. Open `chrome://extensions` in Chrome or a Chromium-based browser.
 4. Enable **Developer mode**.
-5. Click **Load unpacked** and select the extracted folder containing `manifest.json`.
+5. Select **Load unpacked** and choose the unzipped folder (the folder containing `manifest.json`).
 
-## Development
+**From source**
+
+```bash
+git clone https://github.com/codeasyai/day-by-day.git
+cd day-by-day
+npm ci
+npm run build
+```
+
+Then load the generated `dist/` folder using the Chrome steps above.
+
+### Development
 
 Requirements: Node.js 20+ and npm.
 
 ```bash
-git clone https://github.com/codeasyai/day-by-day.git
-cd day-by-day
 npm ci
-npm run check
-npm test
-npm run build
+npm run dev       # Vite development server
+npm run typecheck # TypeScript validation
+npm test          # Unit tests
+npm run build     # Production extension in dist/
+npm run validate  # Typecheck + tests + production build
+npm run package   # Build and create day-by-day-chrome.zip
 ```
 
-The production extension is generated in `dist/`. Load that directory as an unpacked extension.
+### Releasing
 
-Available scripts: `npm run dev`, `npm run check`, `npm test`, `npm run build`, and `npm run package`.
+Releases are built and published automatically by GitHub Actions when a version tag is pushed.
 
-## Releases
+1. Update `CHANGELOG.md` and `package.json` version (keep `public/manifest.json` in sync for local builds).
+2. Commit the change to `main`.
+3. Create and push a version tag, for example:
 
-The workflow at `.github/workflows/release.yml` is triggered by pushing a version tag:
+   ```bash
+   git tag v0.2.1
+   git push origin v0.2.1
+   ```
 
-```bash
-# Update package.json version and commit first
-git tag v1.0.1
-git push origin v1.0.1
+4. The release workflow checks that the tag matches the package version, installs dependencies, runs type checking and tests, builds the extension, packages the contents of `dist/`, and publishes a GitHub Release with `day-by-day-chrome.zip` attached.
+
+See [CHANGELOG.md](CHANGELOG.md) for release history and [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow.
+
+### Permissions
+
+| Permission | Why it is used |
+| --- | --- |
+| `storage` | Save tasks, links, commands, notes, and completion records locally. |
+| `alarms` | Check reminder schedules in the background. |
+| `notifications` | Notify you when a task is due. |
+| `sidePanel` | Show the workspace in Chrome's side panel. |
+| `favicon` | Display website icons in quick links. |
+| `tabs` | Open linked websites and focus existing tabs. |
+
+### Privacy
+
+Workspace data is stored in Chrome's local extension storage. The extension does not require an account, does not include analytics, and does not transmit task content to a remote service. Exported backup files are created only when you request an export. Incognito shortcuts require the user to enable **Allow in Incognito** in Chrome's extension settings.
+
+### Project structure
+
+```text
+.
+├── .github/workflows/  # CI and release automation
+├── public/
+│   ├── _locales/       # Extension name and description translations
+│   ├── icons/
+│   └── manifest.json
+├── src/
+│   ├── background/     # Reminder scheduling and notifications
+│   ├── options/        # Settings and data management
+│   ├── panel/          # Due-task notification window
+│   ├── shared/         # Data model, storage, scheduling, localization, tests
+│   └── sidepanel/      # Main workspace and navigation
+├── tools/              # Icon and release packaging helpers
+├── options.html
+├── panel.html
+└── sidepanel.html
 ```
 
-GitHub Actions installs dependencies, runs TypeScript checks and tests, builds the extension, packages the `dist/` directory, and publishes a GitHub Release with generated notes and the ZIP asset. You can also start the workflow manually from the Actions tab.
+### Contributing
 
-## Permissions
+Bug reports and focused pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and run `npm run validate` before submitting a change. For changes to permissions or data handling, explain the user impact in the pull request.
 
-The extension currently requests `storage`, `alarms`, `notifications`, `sidePanel`, `favicon`, and `tabs`. These support local data storage, scheduled reminders, notifications, the side panel, website favicons, and tab/window navigation. Incognito behavior also requires the user's explicit permission in Chrome's extension settings.
+### License
 
-## 中文说明
+This project is licensed under the [MIT License](LICENSE).
 
-**把周期性工作记下来，到点提醒你，并让你马上开始。**
+---
 
-`day by day` 是一款轻量级 Chrome 扩展，用于管理周期任务、到点提醒、常用网页、命令收藏和便签。
+## 简体中文
 
-### 主要功能
+`day by day` 是一个轻量的 Chrome 浏览器日常工作台。把周期任务、常用网页、命令和便签集中在侧边栏中，减少在不同工具之间切换的成本。
 
-- **周期任务：** 支持每天、每周、多提醒时间及仅工作日。
-- **及时提醒：** Chrome 系统通知、工具栏角标、提醒窗口和今日完成打卡。
-- **一键开工：** 从任务直接打开关联网页。
-- **快速导航：** 搜索常用网页、标签过滤及可选无痕打开。
-- **命令与便签：** 收藏常用命令和文本，点击即可复制，也支持拖选部分内容。
-- **本地备份：** 将配置导出为 JSON，也可导入恢复。
-- **隐私：** 数据保存在浏览器本地 `chrome.storage`，没有应用服务器，不会上传任务数据。
-- **中英文界面：** 浏览器语言为中文时显示中文，其他语言显示英文。目前已覆盖主要导航、常用操作和主要空状态；正式发布前建议继续检查所有校验与错误提示。
+### 功能
+
+- **周期任务**：支持每天、每周任务，可设置多个提醒时间。
+- **今日视图**：查看待办事项，按时间点打卡，并查看已完成任务。
+- **常用网页**：通过标签和搜索管理常用网址。
+- **命令收藏**：保存可重复使用的命令，一键复制。
+- **便签**：保存常用文本片段，需要时快速复制。
+- **无痕快捷打开**：指定网页可在无痕窗口中打开（需在 Chrome 扩展设置中允许无痕模式）。
+- **数据备份与恢复**：将任务、网页、命令和便签导出为 JSON，也可以从备份导入。
+- **浏览器侧边栏**：无需离开当前网页即可使用工作台。
+
+### 语言
+
+插件启动时会在本地检测浏览器界面语言：
+
+- 浏览器语言为中文（`zh-*`）时，默认使用简体中文。
+- 其他语言默认使用英文。
+
+语言检测在本地完成，不会向服务器发送语言或个人数据。
 
 ### 安装
 
-1. 前往 [GitHub Releases](https://github.com/codeasyai/day-by-day/releases) 下载最新 ZIP。
-2. 解压到本地文件夹。
-3. 在 Chrome 地址栏打开 `chrome://extensions`，开启「开发者模式」。
-4. 点击「加载已解压的扩展程序」，选择包含 `manifest.json` 的文件夹。
+**通过 GitHub Release 安装**
 
-### 从源码构建
+1. 在 [Releases](https://github.com/codeasyai/day-by-day/releases) 页面下载最新版本的 `day-by-day-chrome.zip`。
+2. 将 ZIP 解压到电脑上的一个文件夹。
+3. 在 Chrome 地址栏打开 `chrome://extensions`。
+4. 开启右上角的**开发者模式**。
+5. 点击**加载已解压的扩展程序**，选择解压后的文件夹（其中应包含 `manifest.json`）。
+
+**从源码构建**
 
 ```bash
 git clone https://github.com/codeasyai/day-by-day.git
 cd day-by-day
 npm ci
-npm run check
-npm test
 npm run build
 ```
 
-构建产物位于 `dist/`。修改 `package.json` 版本号并提交后，推送对应的 `v*` 标签即可触发 GitHub Actions 自动检查、构建、打包并创建 Release。
+构建完成后，在 Chrome 扩展管理页加载 `dist/` 文件夹即可。
 
-## License
+### 本地开发
 
-MIT. See [LICENSE](LICENSE).
+环境要求：Node.js 20+、npm。
+
+```bash
+npm ci
+npm run dev        # Vite 开发服务器
+npm run typecheck  # TypeScript 类型检查
+npm test           # 单元测试
+npm run build      # 构建扩展到 dist/
+npm run validate   # 类型检查 + 测试 + 生产构建
+npm run package    # 构建并生成 day-by-day-chrome.zip
+```
+
+### 发布版本
+
+推送版本标签后，GitHub Actions 会自动执行发布流程。
+
+1. 更新 `CHANGELOG.md` 和 `package.json` 中的版本号（本地构建时也请同步更新 `public/manifest.json`）。
+2. 将修改提交到 `main`。
+3. 创建并推送版本标签，例如：
+
+   ```bash
+   git tag v0.2.1
+   git push origin v0.2.1
+   ```
+
+4. 发布工作流会检查标签与 package 版本是否一致，安装依赖、执行类型检查和测试、构建插件、打包 `dist/`，最后创建 GitHub Release 并附上 `day-by-day-chrome.zip`。
+
+请参阅 [CHANGELOG.md](CHANGELOG.md) 了解版本变化，并阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 了解开发流程。
+
+### 权限说明
+
+| 权限 | 用途 |
+| --- | --- |
+| `storage` | 在本地保存任务、网页、命令、便签和打卡记录。 |
+| `alarms` | 在后台检查提醒时间。 |
+| `notifications` | 任务到期时发送通知。 |
+| `sidePanel` | 在 Chrome 侧边栏中展示工作台。 |
+| `favicon` | 显示常用网页的网站图标。 |
+| `tabs` | 打开关联网页或切换到已打开的标签页。 |
+
+### 隐私说明
+
+工作台数据保存在 Chrome 本地扩展存储中。插件无需注册账号，不包含分析统计功能，也不会将任务内容发送到远程服务。只有在用户主动导出时才会生成备份文件。无痕快捷打开需要在 Chrome 扩展设置中主动开启「允许在无痕模式下使用」。
+
+### 许可证
+
+本项目采用 [MIT License](LICENSE) 开源许可证。

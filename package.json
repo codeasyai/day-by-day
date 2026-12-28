@@ -1,0 +1,45 @@
+{
+  "name": "day-by-day",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "icons": "node tools/gen-icons.mjs",
+    "typecheck": "tsc --noEmit",
+    "validate": "npm run typecheck && npm test && npm run build",
+    "package": "npm run build && node tools/package.mjs"
+  },
+  "dependencies": {
+    "marked": "^18.1.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.6.3",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  },
+  "description": "A calm daily workspace for recurring tasks, quick links, commands and notes.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/codeasyai/day-by-day.git"
+  },
+  "homepage": "https://github.com/codeasyai/day-by-day#readme",
+  "bugs": {
+    "url": "https://github.com/codeasyai/day-by-day/issues"
+  },
+  "engines": {
+    "node": ">=20",
+    "npm": ">=10"
+  }
+}

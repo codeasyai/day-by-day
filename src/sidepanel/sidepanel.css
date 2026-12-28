@@ -1,0 +1,911 @@
+* {
+  box-sizing: border-box;
+}
+
+/* 侧栏由 Chrome 定宽（用户可拖动调宽窄），这里只负责撑满高度、列表区滚动 */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+.sidepanel {
+  height: 100%;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  color: #1f2430;
+  background: #fafafa;
+}
+
+.sidepanel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+/* 头部右侧组合：计数/折叠开关 + 齿轮管理入口（图标） */
+.sidepanel-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidepanel-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sidepanel-count {
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.sidepanel-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #4b5563;
+  font-size: 13px;
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 2px;
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.task-check {
+  width: 18px;
+  height: 18px;
+  accent-color: #4f46e5;
+  flex-shrink: 0;
+}
+
+.task-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-name {
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  cursor: pointer; /* 点标题看详情 */
+}
+
+.task-name:hover {
+  color: #4f46e5;
+}
+
+.task-item.active {
+  border-color: #a5b4fc;
+  background: #f5f7ff;
+}
+
+/* 已完成折叠开关：并入头部计数行，不单独占行 */
+.sidepanel-count-group {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.done-toggle {
+  font: inherit;
+  font-size: 12px;
+  color: #4b5563;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.done-toggle:hover {
+  color: #374151;
+}
+
+.done-toggle-arrow {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.done-toggle-arrow.open {
+  transform: rotate(90deg);
+}
+
+.task-name.strike {
+  text-decoration: line-through;
+  color: #9ca3af;
+}
+
+/* 已完成行：可点击取消的时间点 chip */
+.done-label {
+  color: #6b7280;
+}
+
+button.task-time.done-slot {
+  font: inherit;
+  font-size: 12px;
+  color: #4b5563;
+  background: transparent;
+  border: 1px dashed #d1d5db;
+  border-radius: 4px;
+  padding: 0 5px;
+  cursor: pointer;
+  text-decoration: line-through;
+}
+
+button.task-time.done-slot:hover {
+  color: #dc2626;
+  border-color: #fca5a5;
+  background: #fee2e2;
+}
+
+.task-meta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #4b5563;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.task-overdue {
+  color: #dc2626;
+  background: #fee2e2;
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: 11px;
+}
+
+/* 合并行里已过点的时间标红 */
+.task-time.overdue {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.btn-open,
+.btn-primary,
+.btn-ghost {
+  font: inherit;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-open {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: #4f46e5;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+}
+
+.btn-open:hover {
+  background: #e0e7ff;
+}
+
+.btn-primary {
+  margin-top: 8px;
+  padding: 7px 14px;
+  font-size: 13px;
+  color: #fff;
+  background: #4f46e5;
+  border: none;
+}
+
+.btn-primary:hover {
+  background: #4338ca;
+}
+
+.btn-ghost {
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #374151;
+  background: transparent;
+  border: 1px solid #d1d5db;
+}
+
+.btn-ghost:hover {
+  background: #f3f4f6;
+}
+
+/* 头部齿轮管理入口：图标-only，悬停显背景；点击开管理页 */
+.btn-gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: #4b5563;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-gear:hover {
+  color: #1f2430;
+  background: #f3f4f6;
+}
+
+/* ---------- 下半部分：任务详情 ---------- */
+
+/* 列表与详情 55/45 分：列表最小可收缩，详情约下半 */
+.task-list.with-detail {
+  flex: 1 1 40%;
+  min-height: 0;
+}
+
+.task-detail {
+  flex: 1 1 45%;
+  min-height: 0;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+}
+
+.task-detail-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid #eef0f7;
+}
+
+.task-detail-title {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.task-detail-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-detail-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.task-detail-label {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.task-detail-muted {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.task-detail-urls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.task-detail-urls a {
+  color: #4f46e5;
+  text-decoration: none;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.task-detail-urls a:hover {
+  text-decoration: underline;
+}
+
+.task-detail-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+
+.task-detail-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.btn-mini {
+  padding: 3px 9px;
+  font-size: 12px;
+}
+
+.task-detail-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.task-detail-edit textarea {
+  font: inherit;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  resize: vertical;
+  min-height: 120px;
+}
+
+.task-detail-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* markdown 渲染（备注） */
+.markdown-body {
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+  margin: 0.6em 0 0.3em;
+  line-height: 1.3;
+}
+
+.markdown-body h1 {
+  font-size: 16px;
+}
+
+.markdown-body h2 {
+  font-size: 15px;
+}
+
+.markdown-body h3,
+.markdown-body h4 {
+  font-size: 14px;
+}
+
+.markdown-body p {
+  margin: 0.3em 0;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin: 0.3em 0;
+  padding-left: 1.4em;
+}
+
+.markdown-body li {
+  margin: 0.15em 0;
+}
+
+.markdown-body code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  background: #f3f4f6;
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+.markdown-body pre {
+  margin: 0.4em 0;
+  padding: 8px 10px;
+  background: #f3f4f6;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+}
+
+.markdown-body blockquote {
+  margin: 0.4em 0;
+  padding: 2px 10px;
+  border-left: 3px solid #c7d2fe;
+  color: #4b5563;
+}
+
+.markdown-body a {
+  color: #4f46e5;
+}
+
+.markdown-body table {
+  border-collapse: collapse;
+  margin: 0.4em 0;
+  font-size: 12px;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid #e5e7eb;
+  padding: 3px 8px;
+}
+
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 0.6em 0;
+}
+
+/* ---------- 常用网页导航 ---------- */
+
+/* 今日列表下方、底栏之上；占位有上限，超出内部滚动，任务多时不挤占今日列表 */
+.nav-section {
+  flex-shrink: 0;
+  max-height: 45%;
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #d1d5db;
+}
+
+.nav-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.nav-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.nav-count {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.nav-empty {
+  flex-shrink: 0;
+  margin: 0;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.nav-link {
+  font-size: 12px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #2563eb;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.nav-search {
+  flex-shrink: 0;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.nav-search:focus {
+  outline: none;
+  border-color: #93c5fd;
+}
+
+.nav-chips {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.nav-chip {
+  padding: 2px 10px;
+  font-size: 11px;
+  color: #4b5563;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.nav-chip.on {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.nav-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.nav-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+/* li 承担相对定位与悬停态：复制按钮是 a 的兄弟节点（a 内不可嵌交互元素），
+ * 悬停按钮时卡片仍保持高亮 */
+.nav-grid .nav-item {
+  position: relative;
+}
+
+.nav-card:hover,
+.nav-grid .nav-item:hover .nav-card {
+  background: #f8fbff;
+  border-color: #bfdbfe;
+}
+
+/* 卡片悬停操作按钮：复制（所有卡片）、新窗/新标签（无痕卡片），左上角排成一排 */
+.nav-copy,
+.nav-mini {
+  position: absolute;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #6b7280;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.nav-copy {
+  left: 3px;
+}
+
+.nav-mini-win {
+  left: 21px;
+}
+
+.nav-mini-tab {
+  left: 39px;
+}
+
+.nav-copy svg,
+.nav-mini svg {
+  width: 11px;
+  height: 11px;
+  display: block;
+}
+
+.nav-copy:hover,
+.nav-mini:hover {
+  color: #2563eb;
+  background: #dbeafe;
+}
+
+.nav-item:hover .nav-copy,
+.nav-item:hover .nav-mini,
+.nav-copy:focus-visible,
+.nav-mini:focus-visible {
+  opacity: 1;
+}
+
+/* 复制成功反馈：「已复制」徽标盖在复制按钮位置，1.5s 自清（同命令卡片） */
+.nav-copied {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  z-index: 1;
+  font-size: 9px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+}
+
+.nav-icon {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  border-radius: 7px;
+}
+
+.nav-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nav-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 无痕导航卡片：右上角角标；点击/中键新开无痕窗口（见 NavSection NavCard） */
+.nav-badge {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  font-size: 9px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: #374151;
+  color: #fff;
+  letter-spacing: 1px;
+}
+
+/* 无痕卡片打开失败的行内错误（不静默回退普通打开） */
+.nav-err {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: #dc2626;
+  line-height: 1.5;
+}
+
+/* 无痕复用降级提示（非错误）：未勾「允许在无痕模式下启用」时复用不可用、已降级新开，附开启引导 */
+.nav-hint {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: #6b7280;
+  line-height: 1.5;
+}
+
+/* ---------- 网页 / 命令页签 ---------- */
+
+.nav-tabs {
+  display: flex;
+  gap: 2px;
+}
+
+.nav-tab {
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.nav-tab:hover {
+  color: #374151;
+  background: #f3f4f6;
+}
+
+.nav-tab.on {
+  color: #2563eb;
+  background: #eff6ff;
+}
+
+/* ---------- 命令卡片列表 ---------- */
+
+.cmd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.cmd-card {
+  display: block;
+  width: 100%;
+  padding: 7px 9px;
+  text-align: left;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  cursor: pointer;
+  /* 按钮默认不可拖选，显式放开以支持拖选命令文本（选中松开只复制选中部分） */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.cmd-card:hover {
+  background: #f8fbff;
+  border-color: #bfdbfe;
+}
+
+/* 复制成功的短暂反馈态（1.5s 自清，见 CommandsPane） */
+.cmd-card.copied {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.cmd-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap; /* 标签多时徽标换行居右，不挤压名称 */
+  margin-bottom: 5px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #f1f3f5; /* 标题与内容间淡淡的分割线（浅于卡片描边） */
+}
+
+.cmd-name {
+  overflow: hidden;
+  margin-right: auto; /* 名称居左，标签/已复制徽标推右 */
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 复制成功徽标 */
+.cmd-copied {
+  flex-shrink: 0;
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+}
+
+/* 标题行居右的标签徽标组（配色由 nav.tagColor 内联上色，淡色底＋同色深字） */
+.tag-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.tag-badge {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  border-radius: 999px;
+}
+
+/* 命令全文：等宽多行、保留换行、长命令折行（复制保留原文换行）；12px 近正文色保证可读 */
+.cmd-preview {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: #1f2430;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ---------- 便签卡片列表（布局镜像命令卡片，正文普通字体） ---------- */
+
+.note-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+}
+
+.note-card {
+  display: block;
+  width: 100%;
+  padding: 7px 9px;
+  text-align: left;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  cursor: pointer;
+  /* 按钮默认不可拖选，显式放开以支持拖选便签文本（选中松开只复制选中部分） */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.note-card:hover {
+  background: #f8fbff;
+  border-color: #bfdbfe;
+}
+
+/* 复制成功的短暂反馈态（1.5s 自清，见 NotesPane） */
+.note-card.copied {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+/* 便签全文：普通字体多行、保留换行、长内容折行（复制保留原文换行） */
+.note-preview {
+  display: block;
+  font-size: 12px;
+  color: #1f2430;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+
+/* day by day visual refresh */
+:root { color-scheme: light; --brand:#5865d9; --brand-hover:#4653c6; --ink:#202638; --muted:#778096; --line:#e8ebf2; --surface:#fff; --canvas:#f7f8fc; }
+html, body { background:var(--canvas); }
+.sidepanel { padding:16px; gap:10px; color:var(--ink); background:linear-gradient(180deg,#fbfcff 0%,#f5f7fc 100%); }
+.sidepanel-header { padding:4px 2px 12px; border-bottom:1px solid var(--line); margin-bottom:2px; }
+.sidepanel-title { font-size:17px; letter-spacing:-.35px; font-weight:750; }
+.task-list { gap:8px; padding:2px 1px 10px; }
+.task-item { border-color:var(--line); border-radius:14px; padding:12px; box-shadow:0 1px 2px rgba(25,35,65,.035); transition:border-color .16s, box-shadow .16s, transform .16s; }
+.task-item:hover { border-color:#c9cef2; box-shadow:0 5px 16px rgba(36,48,100,.07); transform:translateY(-1px); }
+.task-item.active { border-color:#aeb6f4; background:#f1f3ff; box-shadow:0 0 0 2px rgba(88,101,217,.08); }
+button, input, textarea, select { font:inherit; }
+button { transition:background-color .15s, border-color .15s, color .15s, transform .15s; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline:3px solid rgba(88,101,217,.28); outline-offset:2px; }
+button:active { transform:translateY(1px); }
+.task-check { accent-color:var(--brand); width:19px; height:19px; cursor:pointer; }
+.sidepanel-empty { color:var(--muted); }
