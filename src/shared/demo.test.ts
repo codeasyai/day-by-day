@@ -3,7 +3,6 @@ import { createDemoData } from './demo'
 import { initializeDemoDataIfEmpty } from './storage'
 
 const KEY = 'day-by-day'
-const LEGACY_KEY = 'day-and-day'
 const fixedDate = new Date('2026-12-28T08:15:00.000Z')
 
 describe('createDemoData', () => {
