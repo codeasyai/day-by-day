@@ -14,7 +14,13 @@ function fireChanged(key: string, newValue: unknown): void {
 vi.stubGlobal('chrome', {
   storage: {
     local: {
-      get: async (key: string) => ({ [key]: storageData[key] }),
+      get: async (keys: string | string[]) =>
+        typeof keys === 'string'
+          ? { [keys]: storageData[keys] }
+          : Object.fromEntries(keys.map(key => [key, storageData[key]])),
+      remove: async (key: string | string[]) => {
+        for (const item of typeof key === 'string' ? [key] : key) delete storageData[item]
+      },
       set: async (obj: Record<string, unknown>) => {
         storageData = { ...storageData, ...obj }
         for (const [key, newValue] of Object.entries(obj)) fireChanged(key, newValue)
@@ -31,7 +37,7 @@ vi.stubGlobal('chrome', {
   },
 })
 
-const KEY = 'day-and-day'
+const KEY = 'day-by-day'
 const data = (): DayAndDayData => storageData[KEY] as DayAndDayData
 
 beforeEach(async () => {
