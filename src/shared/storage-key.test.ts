@@ -6,16 +6,21 @@ const LEGACY_KEY = 'day-and-day'
 
 function mockStorage(initial: Record<string, unknown>) {
   const data = { ...initial }
+  const operations: string[] = []
   const get = vi.fn(async (keys: string | string[]) => {
     const requested = typeof keys === 'string' ? [keys] : keys
     return Object.fromEntries(requested.map(key => [key, data[key]]))
   })
-  const set = vi.fn(async (values: Record<string, unknown>) => Object.assign(data, values))
+  const set = vi.fn(async (values: Record<string, unknown>) => {
+    operations.push('set')
+    Object.assign(data, values)
+  })
   const remove = vi.fn(async (keys: string | string[]) => {
+    operations.push('remove')
     for (const key of typeof keys === 'string' ? [keys] : keys) delete data[key]
   })
   vi.stubGlobal('chrome', { storage: { local: { get, set, remove } } })
-  return { data, get, set, remove }
+  return { data, get, set, remove, operations }
 }
 
 afterEach(() => vi.unstubAllGlobals())
@@ -38,7 +43,7 @@ describe('local storage key migration', () => {
     ])
     expect(storage.data[KEY]).toEqual(legacy)
     expect(storage.data).not.toHaveProperty(LEGACY_KEY)
-    expect(storage.set).toHaveBeenCalledBefore(storage.remove)
+    expect(storage.operations).toEqual(['set', 'remove'])
   })
 
   it('keeps the canonical key when both keys exist and removes the stale key', async () => {
