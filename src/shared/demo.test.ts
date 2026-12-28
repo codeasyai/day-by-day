@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createDemoData } from './demo'
 import { initializeDemoDataIfEmpty } from './storage'
 
-const KEY = 'day-and-day'
+const KEY = 'day-by-day'
+const LEGACY_KEY = 'day-and-day'
 const fixedDate = new Date('2026-12-28T08:15:00.000Z')
 
 describe('createDemoData', () => {
@@ -42,8 +43,13 @@ describe('initializeDemoDataIfEmpty', () => {
     vi.stubGlobal('chrome', {
       storage: {
         local: {
-          get: vi.fn(async () => ({ [KEY]: stored })),
+          get: vi.fn(async (keys: string | string[]) =>
+            typeof keys === 'string'
+              ? { [keys]: stored }
+              : Object.fromEntries(keys.map(key => [key, key === KEY ? stored : undefined])),
+          ),
           set,
+          remove: vi.fn(async () => undefined),
         },
       },
     })
@@ -60,8 +66,13 @@ describe('initializeDemoDataIfEmpty', () => {
     vi.stubGlobal('chrome', {
       storage: {
         local: {
-          get: vi.fn(async () => ({ [KEY]: existing })),
+          get: vi.fn(async (keys: string | string[]) =>
+            typeof keys === 'string'
+              ? { [keys]: existing }
+              : Object.fromEntries(keys.map(key => [key, key === KEY ? existing : undefined])),
+          ),
           set,
+          remove: vi.fn(async () => undefined),
         },
       },
     })
