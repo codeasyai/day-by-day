@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-\${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -34,7 +34,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash
         run: |
-          TAG_VERSION="\${GITHUB_REF_NAME#v}"
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
           PACKAGE_VERSION="$(node -p "require('./package.json').version")"
           if [[ "$TAG_VERSION" != "$PACKAGE_VERSION" ]]; then
             echo "Tag version ($TAG_VERSION) does not match package.json ($PACKAGE_VERSION)."
@@ -48,7 +48,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash
         run: |
-          VERSION="\${GITHUB_REF_NAME#v}"
+          VERSION="${GITHUB_REF_NAME#v}"
           node -e "const fs=require('node:fs'); const p=JSON.parse(fs.readFileSync('public/manifest.json','utf8')); p.version=process.argv[1]; fs.writeFileSync('public/manifest.json', JSON.stringify(p,null,2)+'\n')" "$VERSION"
       - name: Verify extension metadata
         run: |
