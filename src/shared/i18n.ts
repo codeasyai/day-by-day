@@ -5,7 +5,7 @@
  * is sent anywhere.
  */
 const zhToEn: Record<string, string> = {
-  '今天': 'Today', 'day by day · 任务管理': 'day by day · Settings', '任务管理': 'Settings', '还没有任务，点右上角\"新建任务\"开始。': 'No tasks yet. Select \"New task\" to get started.', '今天没有到期任务 ☕': 'Nothing due today ☕',
+  '今天': 'Today', 'day by day · 任务管理': 'day by day · Settings', '任务管理': 'Settings', '还没有任务，点右上角\\"新建任务\\"开始。': 'No tasks yet. Select \\"New task\\" to get started.', '今天没有到期任务 ☕': 'Nothing due today ☕',
   '还没有周期任务': 'No recurring tasks yet', '创建第一个任务': 'Create your first task',
   '全部完成 🎉': 'All done 🎉', '收起': 'Hide', '管理任务': 'Manage tasks',
   '编辑': 'Edit', '保存': 'Save', '取消': 'Cancel', '删除': 'Delete',
@@ -39,17 +39,17 @@ const zhToEn: Record<string, string> = {
   '时间重复或无效，请检查时间列表': 'Duplicate or invalid time. Check the time list.',
   '当前没有到点任务，这就收工 🎉': 'Nothing due right now. You are all caught up 🎉',
   '⏰ 到点了': '⏰ Time is up', '完成': 'Done',
-  '每天': 'Daily', '工作日': 'Weekdays',
+  '工作日': 'Weekdays',
   '搜索网页…': 'Search websites…', '搜索命令（名称/内容/标签）…': 'Search commands (name/content/tags)…',
   '搜索便签（名称/内容/标签）…': 'Search notes (name/content/tags)…',
   '合并追加': 'Merge & append', '替换全部': 'Replace all', '确认导入': 'Confirm import',
-  '新建任务': 'New task', '添加时间': '+ Add time', '添加链接': '+ Add link',
+  '添加时间': '+ Add time', '添加链接': '+ Add link',
 }
 const dynamic: Array<[RegExp, (match: RegExpMatchArray) => string]> = [
-  [/^(\d+) 项待办$/, m => `${m[1]} tasks left`],
-  [/^(\d+) 项待处理$/, m => `${m[1]} items need attention`],
-  [/^已完成 (\d+)$/, m => `${m[1]} completed`],
-  [/^打开 (\d+) 个关联网页$/, m => `Open ${m[1]} linked websites`],
+  [/^(\\d+) 项待办$/, m => `${m[1]} tasks left`],
+  [/^(\\d+) 项待处理$/, m => `${m[1]} items need attention`],
+  [/^已完成 (\\d+)$/, m => `${m[1]} completed`],
+  [/^打开 (\\d+) 个关联网页$/, m => `Open ${m[1]} linked websites`],
 ]
 export type AppLanguage = 'zh-CN' | 'en'
 export function getAppLanguage(): AppLanguage {
