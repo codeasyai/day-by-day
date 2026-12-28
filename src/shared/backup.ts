@@ -16,7 +16,7 @@ export interface BackupContent {
 
 /** 备份文件结构：带 app 标记防误导入别的 JSON */
 export interface BackupFile {
-  app: 'day-and-day'
+  app: 'day-by-day'
   version: 1
   exportedAt: string // ISO 时间
   data: BackupContent
@@ -34,7 +34,7 @@ export function exportPayload(
   exportedAt: Date = new Date(),
 ): BackupFile {
   return {
-    app: 'day-and-day',
+    app: 'day-by-day',
     // version 保持 1：commands/notes 为可选新增字段——旧版本扩展读新备份只是少命令少便签不报错
     // （normalize 忽略未知字段），新版本读旧备份 commands/notes 读作 []；bump 反而要双格式兼容。
     version: 1,
@@ -62,8 +62,8 @@ export function parseBackupFile(text: string): ParseResult {
   }
   if (typeof raw !== 'object' || raw === null) return { ok: false, error: '不是有效的 JSON 文件' }
   const x = raw as { app?: unknown; exportedAt?: unknown; data?: unknown }
-  if (x.app !== 'day-and-day') {
-    return { ok: false, error: '不是 day-and-day 的备份文件（缺少格式标记）' }
+  if (x.app !== 'day-by-day') {
+    return { ok: false, error: '不是 day-by-day 的备份文件（缺少格式标记）' }
   }
   const data = normalize(x.data)
   return {
@@ -110,10 +110,10 @@ export function pruneCompletions(
   return out
 }
 
-/** day-and-day-backup-2025-12-10-1530.json */
+/** day-by-day-backup-2025-12-10-1530.json */
 export function backupFileName(now: Date = new Date()): string {
   const p = (n: number): string => String(n).padStart(2, '0')
-  return `day-and-day-backup-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}.json`
+  return `day-by-day-backup-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}.json`
 }
 
 /** 导出时间的本地展示文案：2025-12-10 15:30 */
