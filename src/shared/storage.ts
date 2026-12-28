@@ -1,4 +1,5 @@
 import type { Command, DayAndDayData, Note, Site, Task, TaskRule } from './types'
+import { createDemoData } from './demo'
 
 const KEY = 'day-and-day'
 
@@ -11,6 +12,17 @@ export async function loadData(): Promise<DayAndDayData> {
 
 export async function saveData(data: DayAndDayData): Promise<void> {
   await chrome.storage.local.set({ [KEY]: data })
+}
+
+/** Seed sample content only when Chrome confirms this is a brand-new local profile. */
+export async function initializeDemoDataIfEmpty(
+  browserLanguage: string,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const stored = await chrome.storage.local.get(KEY)
+  if (stored[KEY] !== undefined) return false
+  await saveData(createDemoData(browserLanguage, now))
+  return true
 }
 
 /** storage.onChanged 订阅：sidepanel、panel、options 各面实时互相同步 */
