@@ -38,7 +38,7 @@ const fullData = (): DayAndDayData => ({
 describe('exportPayload', () => {
   it('只含 tasks/sites/commands，打卡与 SW 运行时状态不进文件', () => {
     const file = exportPayload(fullData())
-    expect(file.app).toBe('day-and-day')
+    expect(file.app).toBe('day-by-day')
     expect(file.version).toBe(1)
     expect(file.data.tasks).toHaveLength(2)
     expect(file.data.sites).toHaveLength(1)
@@ -74,7 +74,7 @@ describe('parseBackupFile', () => {
   it('早期全量格式的文件也能读：配置照常导入，completions 忽略', () => {
     const result = parseBackupFile(
       JSON.stringify({
-        app: 'day-and-day',
+        app: 'day-by-day',
         version: 1,
         exportedAt: '2025-12-01T00:00:00.000Z',
         data: {
@@ -125,12 +125,17 @@ describe('parseBackupFile', () => {
     expect(parseBackupFile(JSON.stringify({ app: 'other-app', data: {} }))).toMatchObject({
       ok: false,
     })
+    // The renamed product format intentionally does not accept the old export marker.
+    expect(parseBackupFile(JSON.stringify({ app: 'day-and-day', data: {} }))).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('day-by-day'),
+    })
   })
 
   it('旧格式数据经 normalize 迁移：旧单 time', () => {
     const result = parseBackupFile(
       JSON.stringify({
-        app: 'day-and-day',
+        app: 'day-by-day',
         version: 1,
         exportedAt: '2025-01-01T00:00:00.000Z',
         data: {
@@ -162,7 +167,7 @@ describe('parseBackupFile', () => {
     expect(result.backup.notes).toEqual([{ ...note('n1'), lastUsedAt: 1700000000001 }])
 
     const legacy = parseBackupFile(
-      JSON.stringify({ app: 'day-and-day', version: 1, data: { tasks: [], sites: [] } }),
+      JSON.stringify({ app: 'day-by-day', version: 1, data: { tasks: [], sites: [] } }),
     )
     if (!legacy.ok) return expect.unreachable()
     expect(legacy.backup.commands).toEqual([])
@@ -172,7 +177,7 @@ describe('parseBackupFile', () => {
   it('坏条目丢弃不报错；空内容通过（摘要显示 0）', () => {
     const result = parseBackupFile(
       JSON.stringify({
-        app: 'day-and-day',
+        app: 'day-by-day',
         data: { tasks: [{ id: 'x' }], sites: [{ id: 'y' }] },
       }),
     )
@@ -225,7 +230,7 @@ describe('pruneCompletions', () => {
 describe('辅助函数', () => {
   it('backupFileName 带日期与时分', () => {
     expect(backupFileName(new Date(2025, 11, 10, 15, 30))).toBe(
-      'day-and-day-backup-2025-12-10-1530.json',
+      'day-by-day-backup-2025-12-10-1530.json',
     )
   })
 

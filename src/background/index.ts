@@ -1,12 +1,23 @@
-import { loadData, saveData, subscribeData } from '../shared/storage'
+import { initializeDemoDataIfEmpty, loadData, saveData, subscribeData } from '../shared/storage'
 import { dueForReminder, pendingTodayCount, unremindedDueSlots } from '../shared/reminders'
 import { dateKey, slotKey } from '../shared/schedule'
 import type { DayAndDayData, Task } from '../shared/types'
 
 const TICK = 'tick'
-const NOTIF_ID = 'day-and-day-due'
+const NOTIF_ID = 'day-by-day-due'
+const LEGACY_NOTIF_ID = 'day-and-day-due'
 
-chrome.runtime.onInstalled.addListener(() => void ensureAlarm())
+chrome.runtime.onInstalled.addListener(details => {
+  void (async () => {
+    if (details.reason === 'update') {
+      await chrome.notifications.clear(LEGACY_NOTIF_ID)
+    }
+    if (details.reason === 'install') {
+      await initializeDemoDataIfEmpty(chrome.i18n.getUILanguage())
+    }
+    await ensureAlarm()
+  })()
+})
 chrome.runtime.onStartup.addListener(() => void onStartup())
 
 // 点击工具栏图标 = 打开/收起右侧分屏（替代原 popup；两者互斥，不能同时设 default_popup）
