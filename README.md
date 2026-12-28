@@ -18,13 +18,14 @@ Manage recurring tasks, quick links, reusable commands, and notes — right from
 
 ### Features
 
+- **First-run demo** — new installations start with clearly marked sample tasks, links, a command, and a note. Existing data is never overwritten during extension updates.
 - **Recurring tasks** — create daily or weekly tasks with one or more reminder times.
 - **Today view** — see what is due, check off individual time slots, and review completed work.
 - **Quick links** — organize frequently used websites with tags and search.
 - **Saved commands** — keep reusable terminal commands and copy them in one click.
 - **Notes** — store snippets and copy their contents when needed.
 - **Incognito shortcuts** — open selected links in an incognito window (after enabling incognito access in Chrome).
-- **Backup and restore** — export and import your tasks, links, commands, and notes as JSON.
+- **Backup and restore** — export and import your tasks, links, commands, and notes as `day-by-day` JSON backup files.
 - **Browser sidebar** — access your workspace without leaving the current tab.
 
 ### Language
@@ -140,13 +141,14 @@ This project is licensed under the [MIT License](LICENSE).
 
 ### 功能
 
+- **首次安装示例**：新安装自动提供带有示例标识的任务、网页、命令和便签；扩展更新不会覆盖已有数据。
 - **周期任务**：支持每天、每周任务，可设置多个提醒时间。
 - **今日视图**：查看待办事项，按时间点打卡，并查看已完成任务。
 - **常用网页**：通过标签和搜索管理常用网址。
 - **命令收藏**：保存可重复使用的命令，一键复制。
 - **便签**：保存常用文本片段，需要时快速复制。
 - **无痕快捷打开**：指定网页可在无痕窗口中打开（需在 Chrome 扩展设置中允许无痕模式）。
-- **数据备份与恢复**：将任务、网页、命令和便签导出为 JSON，也可以从备份导入。
+- **数据备份与恢复**：将任务、网页、命令和便签导出为 `day-by-day` JSON 文件，也可以从备份导入。
 - **浏览器侧边栏**：无需离开当前网页即可使用工作台。
 
 ### 语言
