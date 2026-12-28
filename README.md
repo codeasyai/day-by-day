@@ -18,7 +18,7 @@ Manage recurring tasks, quick links, reusable commands, and notes — right from
 
 ### Features
 
-- **First-run demo** — new installations start with clearly marked sample tasks, links, a command, and a note. Existing data is never overwritten during extension updates.
+- **First-run demo** — new installations start with clearly marked sample tasks, links, a command, and a note. Existing data is preserved and migrated to the current storage key; extension updates never reseed the demo.
 - **Recurring tasks** — create daily or weekly tasks with one or more reminder times.
 - **Today view** — see what is due, check off individual time slots, and review completed work.
 - **Quick links** — organize frequently used websites with tags and search.
@@ -141,7 +141,7 @@ This project is licensed under the [MIT License](LICENSE).
 
 ### 功能
 
-- **首次安装示例**：新安装自动提供带有示例标识的任务、网页、命令和便签；扩展更新不会覆盖已有数据。
+- **首次安装示例**：新安装自动提供带有示例标识的任务、网页、命令和便签；已有数据会安全迁移到新的存储标识；扩展更新不会重新写入示例数据。
 - **周期任务**：支持每天、每周任务，可设置多个提醒时间。
 - **今日视图**：查看待办事项，按时间点打卡，并查看已完成任务。
 - **常用网页**：通过标签和搜索管理常用网址。
