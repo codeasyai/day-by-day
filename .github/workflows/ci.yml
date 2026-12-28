@@ -49,5 +49,7 @@ jobs:
               }));
             }
           '
+      - name: Enforce dependency security
+        run: npm audit --audit-level=moderate
       - name: Validate source
         run: npm run validate
