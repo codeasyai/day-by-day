@@ -81,8 +81,8 @@ Releases are built and published automatically by GitHub Actions when a version 
 3. Create and push a version tag, for example:
 
    ```bash
-   git tag v0.2.1
-   git push origin v0.2.1
+   git tag v1.0.1
+   git push origin v1.0.1
    ```
 
 4. The release workflow checks that the tag matches the package version, installs dependencies, runs type checking and tests, builds the extension, packages the contents of `dist/`, and publishes a GitHub Release with `day-by-day-chrome.zip` attached.
@@ -204,8 +204,8 @@ npm run package    # 构建并生成 day-by-day-chrome.zip
 3. 创建并推送版本标签，例如：
 
    ```bash
-   git tag v0.2.1
-   git push origin v0.2.1
+   git tag v1.0.1
+   git push origin v1.0.1
    ```
 
 4. 发布工作流会检查标签与 package 版本是否一致，安装依赖、执行类型检查和测试、构建插件、打包 `dist/`，最后创建 GitHub Release 并附上 `day-by-day-chrome.zip`。
