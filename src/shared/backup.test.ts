@@ -125,6 +125,11 @@ describe('parseBackupFile', () => {
     expect(parseBackupFile(JSON.stringify({ app: 'other-app', data: {} }))).toMatchObject({
       ok: false,
     })
+    // The renamed product format intentionally does not accept the old export marker.
+    expect(parseBackupFile(JSON.stringify({ app: 'day-and-day', data: {} }))).toMatchObject({
+      ok: false,
+      error: expect.stringContaining('day-by-day'),
+    })
   })
 
   it('旧格式数据经 normalize 迁移：旧单 time', () => {
