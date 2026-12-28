@@ -18,6 +18,14 @@ describe('translateText', () => {
     expect(translateText('打开 4 个关联网页', 'en')).toBe('Open 4 linked websites')
   })
 
+  it('covers settings, backup, and sidebar empty states', () => {
+    expect(translateText('备份与分享', 'en')).toBe('Backup & share')
+    expect(translateText('导出备份', 'en')).toBe('Export backup')
+    expect(translateText('没有匹配的命令', 'en')).toBe('No matching commands')
+    expect(translateText('复制网址', 'en')).toBe('Copy URL')
+    expect(translateText('点击取消这个时间点', 'en')).toBe('Click to undo this time slot')
+  })
+
   it('leaves unknown strings unchanged', () => {
     expect(translateText('尚未收录的新提示', 'en')).toBe('尚未收录的新提示')
   })
